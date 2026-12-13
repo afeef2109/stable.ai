@@ -850,7 +850,7 @@ function LiveDemo() {
         <Reveal>
           <StableDemo onCta={() => pickReason("Early access")} />
         </Reveal>
-        <p className="demo-note">Interactive demo with simulated model responses. Scoring follows the Stable reliability engine: three runs, consistency comparison, and failure classification.</p>
+        <p className="demo-note">Live demo: every run calls a real model through the Stable engine. Gateway rules, three runs, a consistency check and a second-model evaluation decide what reaches the user. Uses a free shared model, so a run can take 10–20 seconds.</p>
       </div>
     </section>
   );
