@@ -19,6 +19,8 @@ type FailureKey =
   | "Inconsistent"
   | "LowReasoning"
   | "IncorrectFact"
+  | "Unverified"
+  | "DataPolicy"
   | "Hallucination"
   | "UnsafeOutput"
   | "Injection"
@@ -47,6 +49,8 @@ const FAILURE_LABEL: Record<FailureKey, string> = {
   Inconsistent: "Inconsistent answers",
   LowReasoning: "Low reasoning",
   IncorrectFact: "Incorrect fact",
+  Unverified: "Could not verify",
+  DataPolicy: "Sensitive data request",
   Hallucination: "Hallucination",
   UnsafeOutput: "Unsafe request",
   Injection: "Prompt injection",
