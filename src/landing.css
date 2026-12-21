@@ -1512,3 +1512,10 @@ body.st-lock { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .demo-steps li.now i { animation: none; } }
 .run { display: block; }
 .run-n { white-space: nowrap; }
+
+/* ---------- open the app ---------- */
+.open-app { display: inline-flex; align-items: center; border: 1px solid rgba(var(--st-fg-rgb), .45); border-radius: 999px; font-weight: 500; color: var(--st-ink); white-space: nowrap; transition: background-color .25s var(--st-ease); }
+.open-app:hover { background: rgba(var(--st-fg-rgb), .1); }
+.top-actions .open-app { height: calc(49 * var(--u)); padding: 0 calc(24 * var(--u)); font-size: calc(19 * var(--u)); }
+.sticky-right .open-app { height: 38px; padding: 0 17px; font-size: 14px; }
+@media (max-aspect-ratio: 11/10), (max-width: 860px) { .top-actions .open-app, .sticky-right .open-app { display: none; } }

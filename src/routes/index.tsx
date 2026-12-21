@@ -1,9 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useInView } from "motion/react";
 import emailjs from "@emailjs/browser";
 import { Reveal } from "@/components/site/Reveal";
 import { StableDemo } from "@/components/site/StableDemo";
+import { ThemeToggle, useStableTheme, type Theme } from "@/lib/theme";
 import "@/landing.css";
 
 export const Route = createFileRoute("/")({
@@ -50,57 +51,14 @@ function Wordmark({ className }: { className?: string }) {
   return <img className={className} src={`${A}stable-wordmark.svg`} alt="Stable" width={745} height={130} />;
 }
 
-type Theme = "dark" | "light";
-function readTheme(): Theme {
-  try {
-    const t = localStorage.getItem("stable-theme");
-    if (t === "light" || t === "dark") return t;
-  } catch { /* storage unavailable */ }
-  return "dark";
-}
-
-function ThemeToggle({ theme, onTheme, tabIndex }: { theme: Theme; onTheme: () => void; tabIndex?: number }) {
-  const dark = theme === "dark";
-  return (
-    <button
-      type="button"
-      className="theme-btn"
-      onClick={onTheme}
-      tabIndex={tabIndex}
-      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-      title={dark ? "Light mode" : "Dark mode"}
-    >
-      {dark ? (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="4.2" />
-          <path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" />
-        </svg>
-      ) : (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" />
-        </svg>
-      )}
-    </button>
-  );
-}
-
 /* ================================================================ */
 /*  PAGE                                                            */
 /* ================================================================ */
 export function LandingPage() {
   const [open, setOpen] = useState(false);
   const [stuck, setStuck] = useState(false);
-  const [theme, setTheme] = useState<Theme>(readTheme);
+  const { theme, flip } = useStableTheme();
   const close = useCallback(() => setOpen(false), []);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.theme = theme;
-    root.classList.toggle("dark", theme === "dark");
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#050505" : "#f7f7f8");
-    try { localStorage.setItem("stable-theme", theme); } catch { /* storage unavailable */ }
-  }, [theme]);
-  const flip = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
 
   useEffect(() => {
     document.body.classList.add("st-body");
@@ -195,6 +153,7 @@ function Hero({ open, onToggle, theme, onTheme }: { open: boolean; onToggle: () 
         </nav>
         <div className="top-actions">
           <ThemeToggle theme={theme} onTheme={onTheme} />
+          <Link className="open-app" to="/app">Open Stable</Link>
           <a className="pill pill-nav" href="#contact" onClick={() => pickReason("Early access")}>
             <span>Early access</span>
             <Arrow />
@@ -267,6 +226,9 @@ function Menu({ open, onClose }: { open: boolean; onClose: () => void }) {
               </a>
             </li>
           ))}
+          <li>
+            <Link to="/app" onClick={onClose} tabIndex={t}>Open Stable</Link>
+          </li>
         </ul>
         <div className="menu-foot">
           <a className="btn-red" href="#contact" onClick={() => { pickReason("Early access"); onClose(); }} tabIndex={t}>
@@ -299,6 +261,7 @@ function StickyBar({ show, open, onToggle, theme, onTheme }: { show: boolean; op
       </nav>
       <div className="sticky-right">
         <ThemeToggle theme={theme} onTheme={onTheme} tabIndex={t} />
+        <Link className="open-app" to="/app" tabIndex={t}>Open Stable</Link>
         <a className="pill" href="#contact" tabIndex={t} onClick={() => pickReason("Early access")}>
           <span>Early access</span>
           <Arrow />
