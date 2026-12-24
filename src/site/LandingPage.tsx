@@ -1014,7 +1014,8 @@ function Contact() {
           <p className="eyebrow">Contact</p>
           <h2 className="h2">Let's build reliable AI <span className="grad">together</span></h2>
           <p className="lede">
-            We are looking for our first pilot companies. If your AI talks to customers, we would like to hear from you.
+            We are looking for our first pilot companies. If your AI talks to customers, we would like to hear from you. Use the form, or write to{" "}
+            <a className="inline-link" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
           </p>
           <div className="reason-cards">
             {cards.map((c) => (
