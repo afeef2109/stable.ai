@@ -10,7 +10,7 @@ import "@/landing.css";
 const A = import.meta.env.BASE_URL;
 // The app is its own page, so the home page does not have to load its code.
 const APP = `${A}app`;
-const CONTACT_EMAIL = "afeef@corvvtech.com";
+const CONTACT_EMAIL = "afeef2109@gmail.com";
 const TEST_URL = "https://github.com/afeef2109/ai-reliability-engine/tree/main/eval";
 
 const NAV = [
