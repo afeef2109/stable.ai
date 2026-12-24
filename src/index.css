@@ -4,7 +4,7 @@
 @source "./app";
 @source "./routes";
 @source "./site";
-@source "./components/site/{CharField,HeroCheck,Panes,Reveal,StableDemo,VerdictRing}.tsx";
+@source "./components/site/{Reveal,StableDemo,Story,VerdictMorph}.tsx";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -36,9 +36,9 @@
   --color-gold: var(--gold);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
-  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: Arial, Helvetica, sans-serif;
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {

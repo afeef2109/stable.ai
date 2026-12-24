@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { deleteCheck, getCheck, type Result, type Verdict } from "./api";
+import { deleteCheck, getCheck, type Claim, type Result, type Verdict } from "./api";
 import { automationText, ConfirmButton, CopyButton, issueText, message, Notice } from "./parts";
 
 const HEADLINE: Record<Verdict, string> = {
@@ -41,22 +41,22 @@ export function Checking({ prompt, full }: { prompt: string; full: boolean }) {
   );
 }
 
-export function CheckDetail({ id, userId, onNew, onDeleted }: { id: string; userId: string; onNew: () => void; onDeleted: () => void }) {
-  const check = useQuery({ queryKey: ["check", userId, id], queryFn: () => getCheck(id) });
+export function CheckDetail({ id, orgId, onNew, onDeleted }: { id: string; orgId: string; onNew: () => void; onDeleted: () => void }) {
+  const check = useQuery({ queryKey: ["check", orgId, id], queryFn: () => getCheck(id) });
   const remove = useMutation({ mutationFn: () => deleteCheck(id), onSuccess: onDeleted });
 
   if (check.isPending) return <p className="col quiet">Loading…</p>;
   if (check.isError || !check.data) {
     return (
       <div className="col stack-gap">
-        {check.isError ? <Notice tone="error">{message(check.error)}</Notice> : <Notice>This check was deleted, or it belongs to another account.</Notice>}
+        {check.isError ? <Notice tone="error">{message(check.error)}</Notice> : <Notice>This check was deleted, or it belongs to another workspace.</Notice>}
         <div><button type="button" className="btn-red" onClick={onNew}>Check an answer</button></div>
       </div>
     );
   }
   const c = check.data;
   return (
-    <ResultView result={c} prompt={c.prompt} outputs={c.outputs}>
+    <ResultView result={c} prompt={c.prompt} outputs={c.outputs} model={c.answer_model} judge={c.eval_model}>
       <button type="button" className="btn-red" onClick={onNew}>Check another answer</button>
       <Link className="btn-text" to="/app/history">History</Link>
       <ConfirmButton label="Delete" question="Delete this check?" confirm="Delete" onConfirm={() => remove.mutate()} busy={remove.isPending} />
@@ -73,8 +73,60 @@ function Marked({ text, highlight }: { text: string; highlight: string | null })
   return <>{text.slice(0, at)}<mark>{highlight}</mark>{text.slice(at + highlight!.length)}</>;
 }
 
+const EVIDENCE: Record<NonNullable<Result["evidence"]>, string> = {
+  confirmed: "A source confirms every claim.",
+  partly: "A source confirms some of the claims.",
+  none: "No source confirms this answer.",
+  contradicted: "A source says something different.",
+};
+const CLAIM: Record<Claim["status"], string> = {
+  supported: "Confirmed",
+  contradicted: "Wrong",
+  doubtful: "Looks wrong",
+  unconfirmed: "Not confirmed",
+};
+
+/** Each claim in the answer, with the line that proves it right or wrong. */
+function Evidence({ result: r }: { result: Result }) {
+  if (!r.evidence) return null;
+  const missing = r.claims?.some((c) => c.about === "company" && c.status === "unconfirmed");
+  return (
+    <section className="evidence">
+      <h2>Evidence</h2>
+      <p className="evidence-sum">
+        {EVIDENCE[r.evidence]}
+        {r.evidence === "none" && r.verdict === "passed" && " It passed because the checking AI found no mistake, which is weaker than proof."}
+      </p>
+      {!!r.claims?.length && (
+        <ul className="claims">
+          {r.claims.map((c, i) => (
+            <li key={i} className={c.status}>
+              <span className="claim-status">{CLAIM[c.status]}</span>
+              <div>
+                <p className="claim-text">{c.text}</p>
+                {c.quote && c.source && (
+                  <blockquote>
+                    <p>{c.quote}</p>
+                    <footer>
+                      {c.source.url?.startsWith("https://")
+                        ? <a className="inline-link" href={c.source.url} target="_blank" rel="noopener noreferrer">{c.source.title}, Wikipedia</a>
+                        : c.source.title}
+                    </footer>
+                  </blockquote>
+                )}
+                {c.status === "doubtful" && <p className="quiet">The checking AI thinks this is false. No source was found.</p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {missing && <p className="quiet">Some claims are about the company, and no document mentions them. <Link className="inline-link" to="/app/documents">Add your documents</Link></p>}
+    </section>
+  );
+}
+
 /** One result, as a whole page. `children` are the actions at its end. */
-export function ResultView({ result: r, prompt, outputs, children }: { result: Result; prompt: string; outputs: string[]; children: ReactNode }) {
+export function ResultView({ result: r, prompt, outputs, model, judge, children }: { result: Result; prompt: string; outputs: string[]; model?: string | null; judge?: string | null; children: ReactNode }) {
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => { title.current?.focus({ preventScroll: true }); }, []);
   const ruleStop = r.score === null;
@@ -91,6 +143,7 @@ export function ResultView({ result: r, prompt, outputs, children }: { result: R
         {r.show !== null && (
           <>
             <p className={r.show.length > 220 ? "band-show long" : "band-show"}>{r.show}</p>
+            {r.correction_from && <p className="band-from">{r.correction_from === "source" ? "Taken from a source" : "From the AI’s own knowledge, with no source"}{r.correction_checked && ". It passed a check of its own"}</p>}
             <CopyButton text={r.show} />
           </>
         )}
@@ -108,21 +161,26 @@ export function ResultView({ result: r, prompt, outputs, children }: { result: R
               {outputs.map((o, i) => <p className="said" key={i}><Marked text={o} highlight={r.highlight} /></p>)}
             </section>
           )}
+          <Evidence result={r} />
         </div>
         {(!ruleStop || !!r.removed?.length) && (
           <dl className="facts">
             {!ruleStop && <div><dt>{r.auto_fix === "fixed" ? "Score before the fix" : "Score"}</dt><dd>{r.score} of 100</dd></div>}
             {r.agreement !== null && <div><dt>Agreement</dt><dd>{r.agreement}% of words shared between the answers</dd></div>}
             {!ruleStop && r.time_ms !== null && <div><dt>Time</dt><dd>{(r.time_ms / 1000).toFixed(1)} seconds</dd></div>}
+            {model && <div><dt>Written by</dt><dd>{model}</dd></div>}
+            {judge && <div><dt>Judged by</dt><dd>{judge}{r.second_opinion && ", after a second opinion"}</dd></div>}
+            {r.cached && <div><dt>Reused</dt><dd>The same check was done in the last day</dd></div>}
+            {r.correction_checked === false && <div><dt>Correction</dt><dd>None could be confirmed, so none is shown</dd></div>}
             {(r.auto_fix || r.alert) && <div><dt>Your rule</dt><dd>{automationText(r)}</dd></div>}
             {!!r.removed?.length && <div><dt>Removed first</dt><dd>{capital([...new Set(r.removed)].join(", "))}</dd></div>}
             {!!r.sources?.length && (
               <div>
                 <dt>Compared with</dt>
                 <dd>
-                  {r.sources.filter((s) => s.url.startsWith("https://")).map((s) => (
-                    <a key={s.url} className="inline-link" href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a>
-                  ))}
+                  {r.sources.map((s) => s.url?.startsWith("https://")
+                    ? <a key={s.url} className="inline-link" href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a>
+                    : <span key={s.title}>{s.title}</span>)}
                 </dd>
               </div>
             )}

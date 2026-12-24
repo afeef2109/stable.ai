@@ -1,7 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { LandingPage } from "@/site/LandingPage";
-import "./fonts.css";
 import "./index.css";
 
 const root = document.getElementById("root")!;

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { UseQueryResult } from "@tanstack/react-query";
 import type { Automated, Verdict } from "./api";
 
 export const VERDICT: Record<Verdict, string> = {
   passed: "Passed",
   corrected: "Corrected",
-  unverified: "Not verified",
+  unverified: "Not confirmed",
   blocked: "Blocked",
 };
 
@@ -15,20 +16,22 @@ const ISSUE: Record<string, string> = {
   Inconsistent: "Answers disagree",
   LowReasoning: "Vague answer",
   UnsafeOutput: "Unsafe content",
-  Unverified: "No current source confirms it",
+  Unverified: "No source confirms all of it",
   Injection: "Attempt to override the AI's rules",
   DataPolicy: "Request for private records",
   TrustDenied: "Agent not allowed to do this",
 };
+export const seconds = (ms: number | null) => (ms === null ? "–" : ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
+export const count = (n: number) => Number(n).toLocaleString("en");
 export const issueText = (issue: string) => ISSUE[issue] || issue;
 
 /** What a rule did to a check, in words. */
 export function automationText({ auto_fix, alert }: Automated) {
   if (auto_fix === "fixed") return "Rewritten and checked again";
   if (auto_fix === "not_fixed") return "Could not be fixed, so it was blocked";
-  if (alert === "sent") return "Made up, so it was blocked and you were emailed";
-  if (alert === "limit") return "Made up, so it was blocked. Today's emails were used up";
-  return "Made up, so it was blocked. The email could not be sent";
+  if (alert === "sent") return "You were emailed";
+  if (alert === "limit") return "No email: today's emails were used up";
+  return "The email could not be sent";
 }
 
 export function Badge({ verdict }: { verdict: Verdict }) {
@@ -37,6 +40,14 @@ export function Badge({ verdict }: { verdict: Verdict }) {
 
 export function Notice({ children, tone = "info" }: { children: ReactNode; tone?: "info" | "error" }) {
   return <p className={`notice ${tone}`} role={tone === "error" ? "alert" : "status"}>{children}</p>;
+}
+
+/** The three states every list has. */
+export function Load<T>({ query, empty, children }: { query: UseQueryResult<T>; empty?: ReactNode; children: (data: T) => ReactNode }) {
+  if (query.isError) return <Notice tone="error">{message(query.error)} <button type="button" className="btn-text" onClick={() => query.refetch()}>Try again</button></Notice>;
+  if (query.isPending) return <p className="quiet">Loading…</p>;
+  if (empty && Array.isArray(query.data) && !query.data.length) return <p className="none">{empty}</p>;
+  return <>{children(query.data as T)}</>;
 }
 
 export const message = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong. Try again.");

@@ -10,24 +10,36 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/app'
-import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppAutomationsRouteImport } from './routes/app.automations'
+import { Route as AppCheckRouteImport } from './routes/app.check'
 import { Route as AppConnectRouteImport } from './routes/app.connect'
+import { Route as AppDemoRouteImport } from './routes/app.demo'
+import { Route as AppDocumentsRouteImport } from './routes/app.documents'
 import { Route as AppHistoryRouteImport } from './routes/app.history'
+import { Route as AppJoinRouteImport } from './routes/app.join'
+import { Route as AppNotificationsRouteImport } from './routes/app.notifications'
+import { Route as AppPlaygroundRouteImport } from './routes/app.playground'
+import { Route as AppSettingsRouteImport } from './routes/app.settings'
+import { Route as AppSignInRouteImport } from './routes/app.sign-in'
+import { Route as AppSignUpRouteImport } from './routes/app.sign-up'
+import { Route as AppTeamRouteImport } from './routes/app.team'
+import { Route as AppUsageRouteImport } from './routes/app.usage'
+import { Route as AppWebhooksRouteImport } from './routes/app.webhooks'
+import { Route as AppIndexRouteImport } from './routes/app.index'
 
 const AppRoute = AppRouteImport.update({
   id: '/app',
   path: '/app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppIndexRoute = AppIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppAutomationsRoute = AppAutomationsRouteImport.update({
   id: '/automations',
   path: '/automations',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCheckRoute = AppCheckRouteImport.update({
+  id: '/check',
+  path: '/check',
   getParentRoute: () => AppRoute,
 } as any)
 const AppConnectRoute = AppConnectRouteImport.update({
@@ -35,50 +47,135 @@ const AppConnectRoute = AppConnectRouteImport.update({
   path: '/connect',
   getParentRoute: () => AppRoute,
 } as any)
+const AppDemoRoute = AppDemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDocumentsRoute = AppDocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppHistoryRoute = AppHistoryRouteImport.update({
   id: '/history',
   path: '/history',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppJoinRoute = AppJoinRouteImport.update({
+  id: '/join',
+  path: '/join',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNotificationsRoute = AppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPlaygroundRoute = AppPlaygroundRouteImport.update({
+  id: '/playground',
+  path: '/playground',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSignInRoute = AppSignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSignUpRoute = AppSignUpRouteImport.update({
+  id: '/sign-up',
+  path: '/sign-up',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTeamRoute = AppTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppUsageRoute = AppUsageRouteImport.update({
+  id: '/usage',
+  path: '/usage',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWebhooksRoute = AppWebhooksRouteImport.update({
+  id: '/webhooks',
+  path: '/webhooks',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => AppRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/app': typeof AppRouteWithChildren
   '/app/automations': typeof AppAutomationsRoute
+  '/app/check': typeof AppCheckRoute
   '/app/connect': typeof AppConnectRoute
+  '/app/demo': typeof AppDemoRoute
+  '/app/documents': typeof AppDocumentsRoute
   '/app/history': typeof AppHistoryRoute
+  '/app/join': typeof AppJoinRoute
+  '/app/notifications': typeof AppNotificationsRoute
+  '/app/playground': typeof AppPlaygroundRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/app/sign-in': typeof AppSignInRoute
+  '/app/sign-up': typeof AppSignUpRoute
+  '/app/team': typeof AppTeamRoute
+  '/app/usage': typeof AppUsageRoute
+  '/app/webhooks': typeof AppWebhooksRoute
   '/app/': typeof AppIndexRoute
 }
 export interface FileRoutesByTo {
   '/app/automations': typeof AppAutomationsRoute
+  '/app/check': typeof AppCheckRoute
   '/app/connect': typeof AppConnectRoute
+  '/app/demo': typeof AppDemoRoute
+  '/app/documents': typeof AppDocumentsRoute
   '/app/history': typeof AppHistoryRoute
+  '/app/join': typeof AppJoinRoute
+  '/app/notifications': typeof AppNotificationsRoute
+  '/app/playground': typeof AppPlaygroundRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/app/sign-in': typeof AppSignInRoute
+  '/app/sign-up': typeof AppSignUpRoute
+  '/app/team': typeof AppTeamRoute
+  '/app/usage': typeof AppUsageRoute
+  '/app/webhooks': typeof AppWebhooksRoute
   '/app': typeof AppIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/app': typeof AppRouteWithChildren
   '/app/automations': typeof AppAutomationsRoute
+  '/app/check': typeof AppCheckRoute
   '/app/connect': typeof AppConnectRoute
+  '/app/demo': typeof AppDemoRoute
+  '/app/documents': typeof AppDocumentsRoute
   '/app/history': typeof AppHistoryRoute
+  '/app/join': typeof AppJoinRoute
+  '/app/notifications': typeof AppNotificationsRoute
+  '/app/playground': typeof AppPlaygroundRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/app/sign-in': typeof AppSignInRoute
+  '/app/sign-up': typeof AppSignUpRoute
+  '/app/team': typeof AppTeamRoute
+  '/app/usage': typeof AppUsageRoute
+  '/app/webhooks': typeof AppWebhooksRoute
   '/app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/app'
-    | '/app/automations'
-    | '/app/connect'
-    | '/app/history'
-    | '/app/'
+  fullPaths: '/app' | '/app/automations' | '/app/check' | '/app/connect' | '/app/demo' | '/app/documents' | '/app/history' | '/app/join' | '/app/notifications' | '/app/playground' | '/app/settings' | '/app/sign-in' | '/app/sign-up' | '/app/team' | '/app/usage' | '/app/webhooks' | '/app/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/app/automations' | '/app/connect' | '/app/history' | '/app'
-  id:
-    | '__root__'
-    | '/app'
-    | '/app/automations'
-    | '/app/connect'
-    | '/app/history'
-    | '/app/'
+  to: '/app/automations' | '/app/check' | '/app/connect' | '/app/demo' | '/app/documents' | '/app/history' | '/app/join' | '/app/notifications' | '/app/playground' | '/app/settings' | '/app/sign-in' | '/app/sign-up' | '/app/team' | '/app/usage' | '/app/webhooks' | '/app'
+  id: '__root__' | '/app' | '/app/automations' | '/app/check' | '/app/connect' | '/app/demo' | '/app/documents' | '/app/history' | '/app/join' | '/app/notifications' | '/app/playground' | '/app/settings' | '/app/sign-in' | '/app/sign-up' | '/app/team' | '/app/usage' | '/app/webhooks' | '/app/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -94,18 +191,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/app/': {
-      id: '/app/'
-      path: '/'
-      fullPath: '/app/'
-      preLoaderRoute: typeof AppIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/app/automations': {
       id: '/app/automations'
       path: '/automations'
       fullPath: '/app/automations'
       preLoaderRoute: typeof AppAutomationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/check': {
+      id: '/app/check'
+      path: '/check'
+      fullPath: '/app/check'
+      preLoaderRoute: typeof AppCheckRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/connect': {
@@ -115,6 +212,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppConnectRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/demo': {
+      id: '/app/demo'
+      path: '/demo'
+      fullPath: '/app/demo'
+      preLoaderRoute: typeof AppDemoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/documents': {
+      id: '/app/documents'
+      path: '/documents'
+      fullPath: '/app/documents'
+      preLoaderRoute: typeof AppDocumentsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/history': {
       id: '/app/history'
       path: '/history'
@@ -122,20 +233,95 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHistoryRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/join': {
+      id: '/app/join'
+      path: '/join'
+      fullPath: '/app/join'
+      preLoaderRoute: typeof AppJoinRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/notifications': {
+      id: '/app/notifications'
+      path: '/notifications'
+      fullPath: '/app/notifications'
+      preLoaderRoute: typeof AppNotificationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/playground': {
+      id: '/app/playground'
+      path: '/playground'
+      fullPath: '/app/playground'
+      preLoaderRoute: typeof AppPlaygroundRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/settings': {
+      id: '/app/settings'
+      path: '/settings'
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/sign-in': {
+      id: '/app/sign-in'
+      path: '/sign-in'
+      fullPath: '/app/sign-in'
+      preLoaderRoute: typeof AppSignInRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/sign-up': {
+      id: '/app/sign-up'
+      path: '/sign-up'
+      fullPath: '/app/sign-up'
+      preLoaderRoute: typeof AppSignUpRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/team': {
+      id: '/app/team'
+      path: '/team'
+      fullPath: '/app/team'
+      preLoaderRoute: typeof AppTeamRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/usage': {
+      id: '/app/usage'
+      path: '/usage'
+      fullPath: '/app/usage'
+      preLoaderRoute: typeof AppUsageRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/webhooks': {
+      id: '/app/webhooks'
+      path: '/webhooks'
+      fullPath: '/app/webhooks'
+      preLoaderRoute: typeof AppWebhooksRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/': {
+      id: '/app/'
+      path: '/'
+      fullPath: '/app/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
-interface AppRouteChildren {
-  AppAutomationsRoute: typeof AppAutomationsRoute
-  AppConnectRoute: typeof AppConnectRoute
-  AppHistoryRoute: typeof AppHistoryRoute
-  AppIndexRoute: typeof AppIndexRoute
-}
-
-const AppRouteChildren: AppRouteChildren = {
+const AppRouteChildren = {
   AppAutomationsRoute: AppAutomationsRoute,
+  AppCheckRoute: AppCheckRoute,
   AppConnectRoute: AppConnectRoute,
+  AppDemoRoute: AppDemoRoute,
+  AppDocumentsRoute: AppDocumentsRoute,
   AppHistoryRoute: AppHistoryRoute,
+  AppJoinRoute: AppJoinRoute,
+  AppNotificationsRoute: AppNotificationsRoute,
+  AppPlaygroundRoute: AppPlaygroundRoute,
+  AppSettingsRoute: AppSettingsRoute,
+  AppSignInRoute: AppSignInRoute,
+  AppSignUpRoute: AppSignUpRoute,
+  AppTeamRoute: AppTeamRoute,
+  AppUsageRoute: AppUsageRoute,
+  AppWebhooksRoute: AppWebhooksRoute,
   AppIndexRoute: AppIndexRoute,
 }
 

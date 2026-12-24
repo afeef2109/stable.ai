@@ -1,12 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
-import { CharField } from "@/components/site/CharField";
-import { HeroCheck } from "@/components/site/HeroCheck";
-import { Panes } from "@/components/site/Panes";
 import { Reveal } from "@/components/site/Reveal";
 import { StableDemo } from "@/components/site/StableDemo";
-import { VerdictRing } from "@/components/site/VerdictRing";
+import { Story } from "@/components/site/Story";
 import { useInView } from "@/lib/inView";
-import { ThemeToggle, useStableTheme, type Theme } from "@/lib/theme";
 import "@/landing.css";
 
 /** Base path for static assets (works at the site root and under any sub-path). */
@@ -54,7 +50,6 @@ function Wordmark({ className }: { className?: string }) {
 export function LandingPage() {
   const [open, setOpen] = useState(false);
   const [stuck, setStuck] = useState(false);
-  const { theme, flip } = useStableTheme();
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
@@ -77,6 +72,7 @@ export function LandingPage() {
     };
   }, []);
   useEffect(() => {
+    // the bar appears once the first screen has scrolled away
     const onScroll = () => setStuck(window.scrollY > window.innerHeight * 0.82);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -87,26 +83,22 @@ export function LandingPage() {
 
   return (
     <div className={`st${open ? " is-open" : ""}`}>
-      <StickyBar show={stuck} open={open} onToggle={toggle} theme={theme} onTheme={flip} />
-      <Hero open={open} onToggle={toggle} theme={theme} onTheme={flip} />
+      <StickyBar show={stuck} open={open} onToggle={toggle} />
+      <span id="top" />
+      <Hero open={open} onToggle={toggle} />
       <Menu open={open} onClose={close} />
       <div className="content">
-        <VerdictRing />
-        <div className="hatch" aria-hidden="true" />
         <Overview />
         <Pillars />
         <Problem />
-        <div className="hatch" aria-hidden="true" />
         <HowItWorks />
         <Product />
         <LiveDemo />
-        <div className="hatch" aria-hidden="true" />
         <Architecture />
         <Integration />
         <Industries />
         <Stage />
         <Faq />
-        <div className="hatch" aria-hidden="true" />
         <Contact />
         <FinalCta />
       </div>
@@ -118,67 +110,54 @@ export function LandingPage() {
 /* ================================================================ */
 /*  HERO                                                            */
 /* ================================================================ */
-function Hero({ open, onToggle, theme, onTheme }: { open: boolean; onToggle: () => void; theme: Theme; onTheme: () => void }) {
+function Hero({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const actions = (
+    <div className="actions">
+      <a className="btn-red" href="#contact" onClick={() => pickReason("Early access")}>
+        <span>Get early access</span>
+        <Arrow />
+      </a>
+      <a className="btn-glass" href="#demo">
+        <span>Try the live demo</span>
+        <ArrowUpRight />
+      </a>
+    </div>
+  );
   return (
-    <div className="stage tone-night" id="top">
-      <Panes />
-      <CharField />
-
-      <header className="topbar">
-        <a className="brand" href="#top" aria-label="Stable — home">
-          <Wordmark className="brand-mark" />
-        </a>
-        <nav className="links" aria-label="Primary">
-          {NAV.map((l) => (
-            <a key={l.href} href={l.href}>
-              {l.label}
-            </a>
-          ))}
-        </nav>
-        <div className="top-actions">
-          <ThemeToggle theme={theme} onTheme={onTheme} />
-          <a className="open-app" href={APP}>Open Stable</a>
-          <a className="pill pill-nav" href="#contact" onClick={() => pickReason("Early access")}>
-            <span>Early access</span>
-            <Arrow />
+    <Story
+      header={
+        <header className="topbar">
+          <a className="brand" href="#top" aria-label="Stable — home">
+            <Wordmark className="brand-mark" />
           </a>
-          <div className="burger">
-            <BurgerButton open={open} onToggle={onToggle} id="burger" />
-          </div>
-        </div>
-      </header>
-
-      <main className="hero">
-        <div>
-          <h1 className="headline">
-            <span>The trust layer</span> <span>for production AI</span>
-          </h1>
-          <p className="sub">
-            Stable checks every AI answer before your users see it, and catches the wrong, made-up and unsafe ones.
-          </p>
-          <div className="actions">
-            <a className="btn-red" href="#contact" onClick={() => pickReason("Early access")}>
-              <span>Get early access</span>
+          <nav className="links" aria-label="Primary">
+            {NAV.map((l) => (
+              <a key={l.href} href={l.href}>
+                {l.label}
+              </a>
+            ))}
+          </nav>
+          <div className="top-actions">
+            <a className="open-app" href={APP}>Open Stable</a>
+            <a className="pill pill-nav" href="#contact" onClick={() => pickReason("Early access")}>
+              <span>Early access</span>
               <Arrow />
             </a>
-            <a className="btn-glass" href="#demo">
-              <span>Try the live demo</span>
-              <ArrowUpRight />
-            </a>
+            <div className="burger">
+              <BurgerButton open={open} onToggle={onToggle} id="burger" />
+            </div>
           </div>
-        </div>
-        <HeroCheck />
-      </main>
-
-      <div className="logos" aria-label="The four pillars of Stable">
-        {PILLARS.map((p) => (
-          <a className="lg" href="#platform" key={p.title}>
-            <PillarIcon kind={p.icon} />
-            <b>{p.short}</b>
-          </a>
-        ))}
-      </div>
-    </div>
+        </header>
+      }
+    >
+      <div className="hero-side">
+            <h1 className="headline">
+              <span>The trust layer</span> <span>for production AI</span>
+            </h1>
+            <p className="sub">Stable checks every AI answer before your users see it, and catches the wrong, made-up and unsafe ones.</p>
+            {actions}
+          </div>
+    </Story>
   );
 }
 
@@ -231,7 +210,7 @@ function Menu({ open, onClose }: { open: boolean; onClose: () => void }) {
   );
 }
 
-function StickyBar({ show, open, onToggle, theme, onTheme }: { show: boolean; open: boolean; onToggle: () => void; theme: Theme; onTheme: () => void }) {
+function StickyBar({ show, open, onToggle }: { show: boolean; open: boolean; onToggle: () => void }) {
   const t = show ? 0 : -1;
   return (
     <div className={`sticky${show ? " show" : ""}`} aria-hidden={!show && !open}>
@@ -246,7 +225,6 @@ function StickyBar({ show, open, onToggle, theme, onTheme }: { show: boolean; op
         ))}
       </nav>
       <div className="sticky-right">
-        <ThemeToggle theme={theme} onTheme={onTheme} tabIndex={t} />
         <a className="open-app" href={APP} tabIndex={t}>Open Stable</a>
         <a className="pill" href="#contact" tabIndex={t} onClick={() => pickReason("Early access")}>
           <span>Early access</span>
@@ -1110,7 +1088,6 @@ function Contact() {
 function FinalCta() {
   return (
     <section className="final tone-night">
-      <Panes />
       <div className="wrap">
         <Reveal>
           <p className="badge"><i />Free to try. Looking for our first pilot companies.</p>

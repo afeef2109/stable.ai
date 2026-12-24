@@ -306,7 +306,10 @@ export function StableDemo({ onCta }: { onCta: () => void }) {
         {(phase === "running" || phase === "done") && (
           <div className="demo-out">
             <div className="demo-runs">
-              {[0, 1, 2].map((k) => (
+              {[0, 1, 2]
+                // a slow run that was dropped leaves no empty box behind
+                .filter((k) => phase !== "done" || !result?.outputs.length || runs[k] !== undefined)
+                .map((k) => (
                 <div key={k} className={`run${runs[k] !== undefined ? " live" : ""}`}>
                   <span className="run-n">RUN {k + 1}</span>
                   <p>
@@ -347,7 +350,7 @@ export function StableDemo({ onCta }: { onCta: () => void }) {
                       {scored ? (result.totalMs / 1000).toFixed(1) : result.gatewayMs}
                       <em>{scored ? "s" : "ms"}</em>
                     </b>
-                    <small>{scored ? "3 runs + evaluation" : "rules only, no model call"}</small>
+                    <small>{scored ? `${result.outputs.length || 3} runs + evaluation` : "rules only, no model call"}</small>
                   </div>
                 </div>
                 <ul className="demo-pillars">

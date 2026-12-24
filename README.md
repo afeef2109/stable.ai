@@ -9,6 +9,8 @@ The home page, the live demo and the web app of [Stable](https://stable-ai-api-s
 
 The build writes the finished home page into the HTML (`scripts/prerender.mjs`), so it shows before any script loads. `vercel.json` holds the caching and security rules.
 
+The app has a dashboard, checks, history, notifications, a live demo, documents, rules, keys and docs, a playground, webhooks, usage, team and settings. Going live is described in the [engine's setup guide](https://github.com/afeef2109/ai-reliability-engine/blob/main/docs/setup.md).
+
 ## Run it yourself
 
 ```bash
