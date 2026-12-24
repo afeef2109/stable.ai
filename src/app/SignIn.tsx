@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Panes } from "@/components/site/Panes";
 import { signIn, useSession } from "./session";
 import { message, Notice, useTitle } from "./parts";
 
@@ -42,7 +43,7 @@ export function SignInPage() {
   useTitle("Sign in");
   return (
     <div className="gate">
-      <div className="gate-art" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}hero-poster.jpg)` }} />
+      <div className="gate-art tone-night"><Panes /></div>
       <section className="gate-in">
         <h1>Check what your AI says before anyone sees it</h1>
         <p>Stable marks wrong answers, suggests better ones, and tells you what is safe to show.</p>

@@ -9,18 +9,12 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppAutomationsRouteImport } from './routes/app.automations'
 import { Route as AppConnectRouteImport } from './routes/app.connect'
 import { Route as AppHistoryRouteImport } from './routes/app.history'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AppRoute = AppRouteImport.update({
   id: '/app',
   path: '/app',
@@ -48,7 +42,6 @@ const AppHistoryRoute = AppHistoryRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
   '/app/automations': typeof AppAutomationsRoute
   '/app/connect': typeof AppConnectRoute
@@ -56,7 +49,6 @@ export interface FileRoutesByFullPath {
   '/app/': typeof AppIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
   '/app/automations': typeof AppAutomationsRoute
   '/app/connect': typeof AppConnectRoute
   '/app/history': typeof AppHistoryRoute
@@ -64,7 +56,6 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
   '/app/automations': typeof AppAutomationsRoute
   '/app/connect': typeof AppConnectRoute
@@ -74,17 +65,15 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
     | '/app'
     | '/app/automations'
     | '/app/connect'
     | '/app/history'
     | '/app/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/app/automations' | '/app/connect' | '/app/history' | '/app'
+  to: '/app/automations' | '/app/connect' | '/app/history' | '/app'
   id:
     | '__root__'
-    | '/'
     | '/app'
     | '/app/automations'
     | '/app/connect'
@@ -93,19 +82,11 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/app': {
       id: '/app'
       path: '/app'
@@ -161,7 +142,6 @@ const AppRouteChildren: AppRouteChildren = {
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
 }
 export const routeTree = rootRouteImport

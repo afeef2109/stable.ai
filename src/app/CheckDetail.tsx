@@ -12,13 +12,13 @@ const HEADLINE: Record<Verdict, string> = {
 };
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** The door from the home page. How far it opens is the verdict. */
+/** The glass panes from the home page. How far the answer gets through them is the verdict. */
 function Band({ state, children }: { state: Verdict | "checking"; children: ReactNode }) {
   return (
     <div className={`band ${state}`}>
       <div className="band-in">
         <div className="band-text">{children}</div>
-        <div className="door" aria-hidden="true"><i /></div>
+        <div className="checks" aria-hidden="true"><i /><i /><i /><i /><b /></div>
       </div>
     </div>
   );

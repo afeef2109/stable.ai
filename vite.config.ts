@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Connect, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
@@ -17,9 +17,22 @@ if (!isProduction && (Number.isNaN(port) || port <= 0)) {
 
 const basePath = process.env.BASE_PATH ?? "/";
 
+// Two pages: the home page, and the app at /app and everything under it. vercel.json
+// does the same for the live site.
+const appPage: Connect.NextHandleFunction = (req, _res, next) => {
+  if (/^\/app(\/|\?|$)/.test(req.url ?? "") && !/\.\w+(\?|$)/.test(req.url!.split("?")[0])) req.url = "/app.html";
+  next();
+};
+const pages: Plugin = {
+  name: "stable-pages",
+  configureServer: (server) => void server.middlewares.use(appPage),
+  configurePreviewServer: (server) => void server.middlewares.use(appPage),
+};
+
 export default defineConfig({
   base: basePath,
   plugins: [
+    pages,
     react(),
     tailwindcss(),
     ...(!isProduction && isReplit
@@ -49,6 +62,13 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "public"),
     emptyOutDir: true,
+    manifest: true,
+    rollupOptions: {
+      input: {
+        index: path.resolve(import.meta.dirname, "index.html"),
+        app: path.resolve(import.meta.dirname, "app.html"),
+      },
+    },
   },
   server: {
     port,

@@ -1,26 +1,41 @@
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 export type Theme = "dark" | "light";
 
+let chosen: Theme | null = null; // also remembers the choice when storage is blocked
+const listeners = new Set<() => void>();
+
 function readTheme(): Theme {
+  if (chosen) return chosen;
   try {
-    const t = localStorage.getItem("stable-theme");
-    if (t === "light" || t === "dark") return t;
+    if (localStorage.getItem("stable-theme") === "light") return "light";
   } catch { /* storage unavailable */ }
   return "dark";
 }
 
+function chooseTheme(theme: Theme) {
+  chosen = theme;
+  try { localStorage.setItem("stable-theme", theme); } catch { /* storage unavailable */ }
+  listeners.forEach((l) => l());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
 /** The visitor's light or dark choice, shared by the home page and the app. */
 export function useStableTheme() {
-  const [theme, setTheme] = useState<Theme>(readTheme);
+  // The ready-made home page is written in dark, so the first render matches it.
+  const theme = useSyncExternalStore(subscribe, readTheme, () => "dark" as Theme);
   useEffect(() => {
+    const now = readTheme();
     const root = document.documentElement;
-    root.dataset.theme = theme;
-    root.classList.toggle("dark", theme === "dark");
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#050505" : "#f7f7f8");
-    try { localStorage.setItem("stable-theme", theme); } catch { /* storage unavailable */ }
+    root.dataset.theme = now;
+    root.classList.toggle("dark", now === "dark");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", now === "dark" ? "#050505" : "#f7f7f8");
   }, [theme]);
-  return { theme, flip: () => setTheme((t) => (t === "dark" ? "light" : "dark")) };
+  return { theme, flip: () => chooseTheme(readTheme() === "dark" ? "light" : "dark") };
 }
 
 export function ThemeToggle({ theme, onTheme, tabIndex }: { theme: Theme; onTheme: () => void; tabIndex?: number }) {

@@ -22,9 +22,9 @@ function Shell() {
   return (
     <div className="st app">
       <header className="app-head">
-        <Link className="app-logo" to="/" aria-label="Stable home page">
+        <a className="app-logo" href={import.meta.env.BASE_URL} aria-label="Stable home page">
           <img src={`${import.meta.env.BASE_URL}stable-wordmark.svg`} alt="Stable" width={745} height={130} />
-        </Link>
+        </a>
         <nav className="app-nav" aria-label="App">
           <Link to="/app" activeOptions={{ exact: true, includeSearch: false }}>Check</Link>
           <Link to="/app/history" activeOptions={{ includeSearch: false }}>History</Link>
