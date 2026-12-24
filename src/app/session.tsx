@@ -36,11 +36,12 @@ export function useUser(): User {
   return session.user;
 }
 
-// Every email and GitHub return to this one address.
+// Every email, Google and GitHub return to this one address.
 const home = () => `${window.location.origin}${import.meta.env.BASE_URL}app`;
 
-export async function signInWithGitHub() {
-  const { error } = await supabase!.auth.signInWithOAuth({ provider: "github", options: { redirectTo: home() } });
+export type Provider = "google" | "github";
+export async function signInWith(provider: Provider) {
+  const { error } = await supabase!.auth.signInWithOAuth({ provider, options: { redirectTo: home() } });
   if (error) throw error;
 }
 

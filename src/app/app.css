@@ -64,8 +64,9 @@
 .app .gate-in h1 { font-size: clamp(34px, 4.2vw, 56px); letter-spacing: -.04em; line-height: 1.03; text-wrap: wrap; }
 .gate-in > p { max-width: 46ch; }
 .gate-in > p:not(.quiet, .notice) { font-size: 18px; color: var(--st-muted); }
-.signin-github { height: 50px; padding: 0 26px 0 21px; gap: 12px; }
-.signin-github svg { flex: none; }
+.signin-with { display: grid; gap: 10px; }
+.app .signin-with .btn-plain { height: 50px; padding: 0 26px 0 21px; gap: 12px; }
+.signin-with svg { flex: none; }
 @media (min-width: 900px) { .gate { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 899px) {
   .gate { grid-template-rows: minmax(220px, 40vh) auto; }
@@ -288,7 +289,7 @@
 @media (max-width: 480px) { .app-nav .short { display: inline; } .app-nav .long { display: none; } .app-nav a { padding: 8px 11px; } }
 
 /* ---------- soft corners, to match the home page ---------- */
-.app .btn-small, .app .btn-red, .app .btn-glass, .app .pill, .signin-github { border-radius: 999px; }
+.app .btn-small, .app .btn-red, .app .btn-glass, .app .pill, .app .signin-with .btn-plain { border-radius: 999px; }
 .app input, .app textarea, .app select, .ask-box, .code-box, .new-key, .limits, .rule, .tag, .notice { border-radius: 10px; }
 .app h1 { font-weight: 600; letter-spacing: -.025em; }
 .app .code-box pre, .app pre, .app code { font-family: var(--st-code); }

@@ -5,7 +5,7 @@ import { createKey, ENGINE_URL, listKeys, revokeKey, type ApiKey } from "./api";
 import { ConfirmButton, CopyButton, message, Notice, useTitle, when } from "./parts";
 import { CodeBox } from "./CodeBox";
 import { useMaybeWorkspace } from "./workspace";
-import { SignInButton } from "./SignIn";
+import { SignInButtons } from "./SignIn";
 
 const ENDPOINT = `${ENGINE_URL}/api/v1/check`;
 
@@ -71,7 +71,7 @@ export default function ConnectPage() {
         <section className="setup setup-key">
           <h2>1. Make a key</h2>
           <p>You need an account first.</p>
-          <SignInButton />
+          <SignInButtons />
         </section>
       )}
       <Code />
