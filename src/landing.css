@@ -256,7 +256,7 @@ body.st-lock { overflow: hidden; }
 .field-media figure:hover img { filter: grayscale(.4) brightness(.72); transform: scale(1.02); }
 .field-media figcaption { position: absolute; left: 16px; bottom: 14px; font-family: var(--st-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--st-ink); }
 .progress { position: relative; border-top: 1px solid var(--st-line); border-bottom: 1px solid var(--st-line); background: radial-gradient(60% 120% at 100% 0%, rgba(185,28,28,.16), transparent 60%), var(--st-card-solid); scroll-margin-top: 80px; }
-.progress-in { display: grid; gap: 48px; padding-top: clamp(80px, 10vw, 140px); padding-bottom: clamp(80px, 10vw, 140px); }
+.progress-in { display: grid; gap: 48px; }
 @media (min-width: 1000px) {
 .progress-in { grid-template-columns: 1fr 1.2fr; align-items: start; gap: 80px; }
 }
@@ -728,7 +728,7 @@ body.st-lock { overflow: hidden; }
 .demo-left, .demo-right { background: rgba(var(--st-panel-rgb), .94); }
 .demo-right { overflow: visible; }
 .faq-layout .h2 { font-size: clamp(34px, 3.6vw, 50px); }
-.progress { border-block: 1px solid var(--st-line); background: radial-gradient(60% 120% at 100% 0%, rgba(240, 74, 48, .14), transparent 60%), var(--st-bg); }
+.progress { padding: var(--pad) 0; border-block: 1px solid var(--st-line); background: radial-gradient(60% 120% at 100% 0%, rgba(240, 74, 48, .14), transparent 60%), var(--st-bg); }
 .progress .wrap { z-index: auto; }
 .progress h2 { font-weight: 600; font-size: clamp(34px, 4.2vw, 58px); letter-spacing: -.025em; }
 .progress h2 span { color: var(--st-muted); }
@@ -738,7 +738,14 @@ body.st-lock { overflow: hidden; }
 /* ---------- last call ---------- */
 .final { position: relative; overflow: hidden; isolation: isolate; text-align: center; padding: clamp(120px, 14vw, 210px) 0; border-top: 1px solid var(--st-line); }
 .final-h { margin: 24px auto 0; max-width: 20ch; font-size: clamp(36px, 5.4vw, 78px); font-weight: 600; line-height: 1.04; letter-spacing: -.03em; text-wrap: balance; }
-.final-h .grad { color: var(--st-muted); }
+.final-h .quiet { color: var(--st-muted); }
+/* Its lines rise from behind an edge, one after another. The space around each word keeps tails (y, g) whole. */
+.rising-w { display: inline-block; overflow: clip; vertical-align: top; padding: .04em .05em .2em; margin: -.04em -.05em -.2em; }
+.rising-w > span { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .reveals .rising-w > span { transform: translateY(125%) rotate(5deg); transform-origin: 0 100%; }
+  .reveals .rising.in .rising-w > span { transform: none; transition: transform 1s var(--st-ease) calc(var(--line) * .16s + .1s); }
+}
 .final .actions-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 40px; }
 .badge { display: inline-flex; align-items: center; gap: 9px; margin: 0; padding: 8px 14px; border: 1px solid var(--st-line-strong); background: rgba(var(--st-bg-rgb), .7); font-size: 13px; color: var(--st-grey-200); }
 .badge i { width: 7px; height: 7px; background: var(--st-red); animation: st-ping 1.8s ease-out infinite; }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { Reveal } from "@/components/site/Reveal";
+import { RisingLines } from "@/components/site/RisingLines";
 import { StableDemo } from "@/components/site/StableDemo";
 import { Story } from "@/components/site/Story";
 import { useInView } from "@/lib/inView";
@@ -1091,9 +1092,9 @@ function FinalCta() {
       <div className="wrap">
         <Reveal>
           <p className="badge"><i />Free to try. Looking for our first pilot companies.</p>
-          <h2 className="final-h">
-            Every reliable AI system starts with trust. <span className="grad">Build yours with Stable.</span>
-          </h2>
+        </Reveal>
+        <RisingLines className="final-h" text="Every reliable AI system starts with trust." quiet="Build yours with Stable." />
+        <Reveal delay={0.45}>
           <div className="actions-row">
             <a className="btn-red" href="#contact" onClick={() => pickReason("Early access")}>
               <span>Get early access</span>
