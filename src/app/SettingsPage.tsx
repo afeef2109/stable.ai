@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { EMAIL_SIGN_IN } from "@/lib/supabase";
 import { changeWorkspace, listAudit, listTeam } from "./api";
 import { ConfirmButton, Load, message, Notice, useTitle, when } from "./parts";
 import { signOut, useUser } from "./session";
@@ -50,7 +51,7 @@ export default function SettingsPage() {
       <section className="panel">
         <h2>Your account</h2>
         <p>{user.email}</p>
-        <Password />
+        {EMAIL_SIGN_IN && <Password />}
         <ConfirmButton label="Sign out on every device" question="You will need to sign in again everywhere." confirm="Sign out" onConfirm={() => signOut(true)} />
       </section>
       {admin && <Audit />}

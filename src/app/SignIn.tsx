@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { VerdictMorph } from "@/components/site/VerdictMorph";
-import { googleIsOn } from "@/lib/supabase";
+import { EMAIL_SIGN_IN, googleIsOn } from "@/lib/supabase";
 import { askReset, setPassword, signIn, signInWith, signUp, useSession, type Provider } from "./session";
 import { message, Notice, useTitle } from "./parts";
 
@@ -110,7 +110,7 @@ export function SignInPage({ start = "in", note }: { start?: Mode; note?: string
         ) : (
           <>
             {mode !== "forgot" && <SignInButtons />}
-            {status !== "not-configured" && (
+            {EMAIL_SIGN_IN && status !== "not-configured" && (
               <form className="gate-form" onSubmit={submit}>
                 {mode !== "forgot" && <p className="quiet">Or use your email</p>}
                 <label className="field"><span>Email</span>
@@ -127,11 +127,13 @@ export function SignInPage({ start = "in", note }: { start?: Mode; note?: string
                 </button>
               </form>
             )}
-            <p className="gate-links">
-              {mode !== "in" && <button type="button" className="btn-text" onClick={() => go("in")}>I have an account</button>}
-              {mode !== "up" && <button type="button" className="btn-text" onClick={() => go("up")}>Create an account</button>}
-              {mode === "in" && <button type="button" className="btn-text" onClick={() => go("forgot")}>Forgot password</button>}
-            </p>
+            {EMAIL_SIGN_IN ? (
+              <p className="gate-links">
+                {mode !== "in" && <button type="button" className="btn-text" onClick={() => go("in")}>I have an account</button>}
+                {mode !== "up" && <button type="button" className="btn-text" onClick={() => go("up")}>Create an account</button>}
+                {mode === "in" && <button type="button" className="btn-text" onClick={() => go("forgot")}>Forgot password</button>}
+              </p>
+            ) : status !== "not-configured" && <p className="quiet">This signs you in, or makes your account if you are new.</p>}
           </>
         )}
       </section>
