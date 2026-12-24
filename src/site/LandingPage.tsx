@@ -936,7 +936,7 @@ function Faq() {
     { q: "Which AI models does it work with?", a: "Any. Stable reads the question and the answer, so it does not matter which AI wrote them." },
     { q: "Can Stable be wrong?", a: "Yes. Any check done by AI can be. That is why each verdict shows its score and its reason, and why we publish our accuracy test." },
     { q: "What is inter-agent trust?", a: "When one AI agent asks another to do something, Stable checks that the request is within that agent's job. If it is not, or if it moves a large amount of money, it goes to a person. Today this works with set rules." },
-    { q: "What happens to our data?", a: "Card numbers, bank numbers, ID numbers, emails and phone numbers are removed first. The rest goes to the AI models that judge it, through OpenRouter. Your checks are saved in your account, and you can delete one or all of them at any time." },
+    { q: "What happens to our data?", a: "Card numbers, bank numbers, ID numbers, emails and phone numbers are removed first. The rest goes to the AI services that judge it: Google Gemini in some countries, and models reached through OpenRouter. Today we use the free version of Gemini, which lets Google use what it receives to improve its products, so please do not send private information. Your checks are saved in your account, and you can delete one or all of them at any time." },
     { q: "What stage is Stable at?", a: "Early. The software works today and is free to try, with a daily limit. We are looking for our first pilot companies." },
   ];
   return (
