@@ -1,9 +1,9 @@
 import { useRef, useState, type FormEvent } from "react";
 import { getRouteApi } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { runCheck, type Ask, type CheckReply } from "./api";
+import { runCheck, type Ask, type CheckReply, type Level } from "./api";
 import { Checking, CheckDetail, ResultView } from "./CheckDetail";
-import { message, Notice, useTitle } from "./parts";
+import { LEVELS, message, Notice, useTitle } from "./parts";
 import { useWorkspace } from "./workspace";
 
 const route = getRouteApi("/app/check");
@@ -34,6 +34,7 @@ export default function ChecksPage() {
   const [answer, setAnswer] = useState("");
   const [model, setModel] = useState("");
   const [context, setContext] = useState("");
+  const [level, setLevel] = useState<Level | "">("");
   // A verdict that could not be saved has no id, so it is shown straight from the reply.
   const [unsaved, setUnsaved] = useState<{ ask: Ask; reply: CheckReply } | null>(null);
 
@@ -64,7 +65,7 @@ export default function ChecksPage() {
   const ready = !!prompt.trim() && (full || !!answer.trim());
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (ready) run.mutate({ question: prompt.trim(), ...(full ? {} : { answer: answer.trim(), model: model.trim() || undefined, context: context.trim() || undefined }) });
+    if (ready) run.mutate({ question: prompt.trim(), ...(full ? {} : { answer: answer.trim(), model: model.trim() || undefined, context: context.trim() || undefined, verification_level: level || undefined }) });
   };
 
   if (run.isPending) return <Checking prompt={run.variables.question} full={run.variables.answer === undefined} />;
@@ -100,8 +101,9 @@ export default function ChecksPage() {
         {!full && <Field label="AI's answer" value={answer} onChange={setAnswer} placeholder="Paste the answer from any AI" rows={5} />}
         {!full && (
           <details className="ask-more">
-            <summary>Add the model or the conversation</summary>
+            <summary>Add the model or the conversation, or choose a level</summary>
             <label className="field"><span>Model that wrote it</span><input value={model} maxLength={100} onChange={(e) => setModel(e.target.value)} placeholder="For example gpt-6-luna" /></label>
+            <label className="field"><span>How carefully to check</span><select value={level} onChange={(e) => setLevel(e.target.value as Level | "")}><option value="">As in Settings</option>{LEVELS.map(([v, text]) => <option key={v} value={v}>{text}</option>)}</select></label>
             <Field label="What was said before" value={context} onChange={setContext} placeholder="Earlier messages that explain the question" rows={3} />
           </details>
         )}
@@ -140,7 +142,7 @@ function Limits() {
           <h2 id="limits-title">Limits and privacy</h2>
           <ul>
             <li>Each workspace can check 100 answers a day, and let Stable answer 20 questions.</li>
-            <li>Emails and card, bank account, phone and ID numbers are removed before any AI sees the text.</li>
+            <li>Emails and card, bank account, phone and ID numbers and secret keys are removed before any AI sees the text. This works by pattern, so check for anything private yourself.</li>
             <li><strong>Names and addresses are not removed.</strong> Leave them out if they are private.</li>
             <li>Unless you have added documents, the main words of a question are looked up on Wikipedia.</li>
             <li>Checks are saved in your workspace, where your team can read them. You can delete them in History.</li>

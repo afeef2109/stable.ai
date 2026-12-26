@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { getStats, listChecks, type Stats } from "./api";
+import { getHealth, getStats, listChecks, type Stats } from "./api";
 import { CheckRows } from "./CheckRows";
 import { DaysChart } from "./DaysChart";
 import { count, Load, seconds, useTitle } from "./parts";
@@ -10,7 +10,7 @@ import { useWorkspace } from "./workspace";
 
 const route = getRouteApi("/app/");
 export const share = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)}%` : "–");
-export const PROVIDER: Record<string, string> = { openai: "OpenAI", anthropic: "Anthropic", gemini: "Google Gemini", openrouter: "OpenRouter", compatible: "Other provider" };
+export const PROVIDER: Record<string, string> = { openai: "OpenAI", anthropic: "Anthropic", gemini: "Google Gemini", openrouter: "OpenRouter", groq: "Groq", mistral: "Mistral", deepseek: "DeepSeek", ollama: "Ollama", compatible: "Other provider" };
 
 export default function DashboardPage() {
   useTitle("Dashboard");
@@ -79,6 +79,12 @@ export default function DashboardPage() {
 }
 
 function Tiles({ s }: { s: Stats }) {
+  const health = useQuery({ queryKey: ["health"], queryFn: getHealth, refetchInterval: 60_000 });
+  const up = health.data?.providers.filter((p) => p.status !== "resting").length;
+  const calls = s.providers.reduce((n, p) => n + Number(p.calls), 0);
+  const failed = calls - s.providers.reduce((n, p) => n + Number(p.ok), 0);
+  const priced = s.providers.filter((p) => p.cost_usd !== null);
+  const cost = priced.reduce((n, p) => n + Number(p.cost_usd), 0);
   const of = (n: number) => (s.checked ? `${share(n, s.checked)} of all checks` : "None yet");
   const tiles: [string, string, string][] = [
     ["Answers checked", count(s.checked), Number(s.cached) ? `${count(s.cached)} reused from the last day` : "Each one is in History"],
@@ -88,6 +94,10 @@ function Tiles({ s }: { s: Stats }) {
     ["Corrected", count(s.corrected), "Shown with better text"],
     ["Blocked", count(s.blocked), "Never shown"],
     ["Not confirmed", count(s.unverified), "Shown with a warning"],
+    ["AI services", health.isError ? "Unknown" : health.data ? `${up} of ${health.data.providers.length} up` : "…", health.isError ? "Could not ask Stable" : up === 0 ? "Checks will fail right now" : "Right now"],
+    ["AI requests that failed", calls ? share(failed, calls) : "–", calls ? `${count(failed)} of ${count(calls)} requests` : "No requests yet"],
+    ["AI cost, list price", priced.length ? `$${cost.toFixed(cost < 1 ? 4 : 2)}` : "–", !calls ? "No requests yet" : priced.length < s.providers.length ? "Some prices are not known" : "An estimate, not a bill"],
+    ["Average check time", seconds(s.average_ms), "Includes slow ones"],
     ["Typical check time", seconds(s.typical_ms), s.slow_ms === null ? "No timed checks yet" : `95% finish within ${seconds(s.slow_ms)}`],
   ];
   return <dl className="tiles">{tiles.map(([k, v, note]) => <div key={k}><dt>{k}</dt><dd>{v}</dd><dd className="quiet">{note}</dd></div>)}</dl>;
@@ -105,7 +115,7 @@ function Models({ s }: { s: Stats }) {
           </table>
         </div>
       ) : <p className="quiet">Send the name of your model as <code>model</code> with each check, and you can compare models here.</p>}
-      <p className="quiet">The AI services Stable itself used are under <Link className="inline-link" to="/app/usage">Usage and logs</Link>.</p>
+      <p className="quiet">The AI services Stable itself used are under <Link className="inline-link" to="/app/providers">AI services</Link>. These shares count what Stable found, and Stable can be wrong.</p>
     </section>
   );
 }

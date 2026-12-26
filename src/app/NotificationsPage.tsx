@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { listNotes, markRead, PAGE, type Note } from "./api";
-import { issueText, message, Notice, useTitle, when } from "./parts";
+import { EVENTS, issueText, message, Notice, useTitle, when } from "./parts";
 import { useWorkspace } from "./workspace";
 
 export default function NotificationsPage() {
@@ -30,7 +30,7 @@ export default function NotificationsPage() {
         <h1>Notifications</h1>
         {notes.some((n) => !n.read_at) && <button type="button" className="btn-small" disabled={read.isPending} onClick={() => read.mutate(undefined)}>Mark all as read</button>}
       </div>
-      <p className="lead">Stable tells you here when one of your AIs gave a wrong, made-up or unsafe answer. Choose how you hear about it in <Link className="inline-link" to="/app/settings">Settings</Link>.</p>
+      <p className="lead">Stable tells you here when an answer is wrong or something stops working. Choose what you hear about in <Link className="inline-link" to="/app/settings">Settings</Link>.</p>
       {read.isError && <Notice tone="error">{message(read.error)}</Notice>}
       {list.isError ? <Notice tone="error">{message(list.error)} <button type="button" className="btn-text" onClick={() => list.refetch()}>Try again</button></Notice>
         : list.isPending ? <p className="quiet">Loading…</p>
@@ -46,9 +46,10 @@ function Item({ n, onRead }: { n: Note; onRead: () => void }) {
   return (
     <li className={n.read_at ? "" : "new"}>
       <div className="note-head">
-        <h2>{issueText(n.issue)}{!n.read_at && <span className="unread">New</span>}</h2>
+        <h2>{!n.event || n.event === "answer.incorrect" ? issueText(n.issue) : EVENTS[n.event] || n.event}{!n.read_at && <span className="unread">New</span>}</h2>
         <time dateTime={n.created_at}>{when(n.created_at)}</time>
       </div>
+      {n.detail && <p>{n.detail}</p>}
       {c && (
         <dl className="note-body">
           <div><dt>Question</dt><dd>{c.prompt}</dd></div>
@@ -57,7 +58,10 @@ function Item({ n, onRead }: { n: Note; onRead: () => void }) {
           {(c.answer_model || c.app) && <div><dt>From</dt><dd>{[c.answer_model, c.app].filter(Boolean).join(", ")}</dd></div>}
         </dl>
       )}
-      <Link className="btn-text" to="/app/check" search={{ check: n.check_id }} onClick={onRead}>See the evidence</Link>
+      {n.check_id ? <Link className="btn-text" to="/app/check" search={{ check: n.check_id }} onClick={onRead}>See the evidence</Link>
+        : n.event === "provider.failed" ? <Link className="btn-text" to="/app/providers" onClick={onRead}>See AI services</Link>
+        : n.event === "webhook.failed" ? <Link className="btn-text" to="/app/webhooks" onClick={onRead}>See webhooks</Link>
+        : n.event && <Link className="btn-text" to="/app/usage" onClick={onRead}>See usage and logs</Link>}
       {!n.read_at && <button type="button" className="btn-text" onClick={onRead}>Mark as read</button>}
     </li>
   );

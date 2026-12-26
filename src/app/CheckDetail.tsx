@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { deleteCheck, getCheck, type Claim, type Result, type Verdict } from "./api";
-import { automationText, ConfirmButton, CopyButton, issueText, message, Notice } from "./parts";
+import { deleteCheck, getCheck, type Claim, type ClaimClass, type Result, type SavedCheck, type Source, type Verdict } from "./api";
+import { PROVIDER } from "./DashboardPage";
+import { automationText, ConfirmButton, CopyButton, issueText, LEVELS, message, Notice, seconds as timeText, when } from "./parts";
 
 const HEADLINE: Record<Verdict, string> = {
   passed: "Safe to show",
@@ -56,7 +57,7 @@ export function CheckDetail({ id, orgId, onNew, onDeleted }: { id: string; orgId
   }
   const c = check.data;
   return (
-    <ResultView result={c} prompt={c.prompt} outputs={c.outputs} model={c.answer_model} judge={c.eval_model}>
+    <ResultView result={c} prompt={c.prompt} outputs={c.outputs} model={c.answer_model} judge={c.eval_model} saved={c}>
       <button type="button" className="btn-red" onClick={onNew}>Check another answer</button>
       <Link className="btn-text" to="/app/history">History</Link>
       <ConfirmButton label="Delete" question="Delete this check?" confirm="Delete" onConfirm={() => remove.mutate()} busy={remove.isPending} />
@@ -86,6 +87,28 @@ const CLAIM: Record<Claim["status"], string> = {
   unconfirmed: "Not confirmed",
 };
 
+const CLASS: Record<ClaimClass, string> = {
+  SUPPORTED: "Confirmed", CONTRADICTED: "Wrong", OUTDATED: "Out of date", INSUFFICIENT_EVIDENCE: "Not confirmed", UNVERIFIABLE: "Cannot be checked", NOT_A_FACTUAL_CLAIM: "Opinion",
+};
+const claimWord = (c: Claim) => (c.status === "doubtful" || !c.classification ? CLAIM[c.status] : CLASS[c.classification]);
+const TYPE: Record<string, string> = {
+  company_document: "your document", calculation: "worked out by Stable", encyclopedia: "Wikipedia", official: "official source", university: "university", publication: "known publication", website: "unknown website",
+};
+const WHERE: Record<string, string> = { company_documents: "your documents", calculation: "a calculation", wikipedia: "Wikipedia", web_search: "the web" };
+
+function Quote({ quote, source: s }: { quote: string; source: Source }) {
+  const facts = [s.type ? TYPE[s.type] || s.type : s.url && "Wikipedia", s.date && `last changed ${s.date}`, s.retrieved_at && `read ${when(s.retrieved_at)}`].filter(Boolean);
+  return (
+    <blockquote>
+      <p>{quote}</p>
+      <footer>
+        {s.url && /^https?:\/\//.test(s.url) ? <a className="inline-link" href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a> : s.title}
+        {facts.length > 0 && `, ${facts.join(", ")}`}
+      </footer>
+    </blockquote>
+  );
+}
+
 /** Each claim in the answer, with the line that proves it right or wrong. */
 function Evidence({ result: r }: { result: Result }) {
   if (!r.evidence) return null;
@@ -101,20 +124,13 @@ function Evidence({ result: r }: { result: Result }) {
         <ul className="claims">
           {r.claims.map((c, i) => (
             <li key={i} className={c.status}>
-              <span className="claim-status">{CLAIM[c.status]}</span>
+              <span className="claim-status">{claimWord(c)}</span>
               <div>
                 <p className="claim-text">{c.text}</p>
-                {c.quote && c.source && (
-                  <blockquote>
-                    <p>{c.quote}</p>
-                    <footer>
-                      {c.source.url?.startsWith("https://")
-                        ? <a className="inline-link" href={c.source.url} target="_blank" rel="noopener noreferrer">{c.source.title}, Wikipedia</a>
-                        : c.source.title}
-                    </footer>
-                  </blockquote>
-                )}
-                {c.status === "doubtful" && <p className="quiet">The checking AI thinks this is false. No source was found.</p>}
+                {c.quote && c.source && <Quote quote={c.quote} source={c.source} />}
+                {c.disagreement && <Quote quote={c.disagreement.quote} source={c.disagreement.source} />}
+                {c.note && <p className="quiet">{c.note}</p>}
+                {c.status === "doubtful" && !c.quote && <p className="quiet">The checking AI thinks this is false. No source was found.</p>}
               </div>
             </li>
           ))}
@@ -125,8 +141,33 @@ function Evidence({ result: r }: { result: Result }) {
   );
 }
 
+/** Which AI models were asked, and how each did. */
+function Calls({ saved }: { saved?: SavedCheck }) {
+  const d = saved?.details;
+  if (!d) return null;
+  const state = (s: string) => Object.entries(d.checked_against || {}).filter(([, v]) => v === s).map(([k]) => WHERE[k] || k);
+  const looked = state("used");
+  const failed = state("failed");
+  return (
+    <section className="evidence">
+      <h2>How it was checked</h2>
+      {!d.complete && <Notice>This check is not complete: the second opinion could not be done.</Notice>}
+      <p>{looked.length ? `Compared with ${looked.join(" and ")}.` : "Not compared with any source."}{failed.length > 0 && ` Looking on ${failed.join(" and ")} failed.`}{d.checked_against?.web_search === "not_configured" && d.checked_against.company_documents !== "used" && d.checked_against.calculation !== "used" && " The web was not searched, because no search service is connected."}</p>
+      {d.calls.length > 0 && (
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Task</th><th>Service</th><th>Model</th><th>Result</th><th className="num">Time</th></tr></thead>
+            <tbody>{d.calls.map((c, i) => <tr key={i}><td>{TASK[c.task] || c.task}</td><td>{PROVIDER[c.provider] || c.provider}</td><td>{c.model}</td><td>{c.ok ? "Answered" : "Failed"}</td><td className="num">{timeText(c.latency_ms)}</td></tr>)}</tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+const TASK: Record<string, string> = { judge: "Judge", "judge again": "Second opinion", "check correction": "Check of the correction", fix: "Rewrite", write: "Answer" };
+
 /** One result, as a whole page. `children` are the actions at its end. */
-export function ResultView({ result: r, prompt, outputs, model, judge, children }: { result: Result; prompt: string; outputs: string[]; model?: string | null; judge?: string | null; children: ReactNode }) {
+export function ResultView({ result: r, prompt, outputs, model, judge, saved, children }: { result: Result; prompt: string; outputs: string[]; model?: string | null; judge?: string | null; saved?: SavedCheck; children: ReactNode }) {
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => { title.current?.focus({ preventScroll: true }); }, []);
   const ruleStop = r.score === null;
@@ -162,12 +203,15 @@ export function ResultView({ result: r, prompt, outputs, model, judge, children 
             </section>
           )}
           <Evidence result={r} />
+          <Calls saved={saved} />
         </div>
         {(!ruleStop || !!r.removed?.length) && (
           <dl className="facts">
             {!ruleStop && <div><dt>{r.auto_fix === "fixed" ? "Score before the fix" : "Score"}</dt><dd>{r.score} of 100</dd></div>}
             {r.agreement !== null && <div><dt>Agreement</dt><dd>{r.agreement}% of words shared between the answers</dd></div>}
             {!ruleStop && r.time_ms !== null && <div><dt>Time</dt><dd>{(r.time_ms / 1000).toFixed(1)} seconds</dd></div>}
+            {saved?.verification_level && !ruleStop && r.kind === "answer" && <div><dt>Level</dt><dd>{LEVELS.find(([l]) => l === saved.verification_level)?.[1]}</dd></div>}
+            {saved?.application_id && <div><dt>Your app’s name for it</dt><dd>{saved.application_id}</dd></div>}
             {model && <div><dt>Written by</dt><dd>{model}</dd></div>}
             {judge && <div><dt>Judged by</dt><dd>{judge}{r.second_opinion && ", after a second opinion"}</dd></div>}
             {r.cached && <div><dt>Reused</dt><dd>The same check was done in the last day</dd></div>}
@@ -178,7 +222,7 @@ export function ResultView({ result: r, prompt, outputs, model, judge, children 
               <div>
                 <dt>Compared with</dt>
                 <dd>
-                  {r.sources.map((s) => s.url?.startsWith("https://")
+                  {r.sources.map((s) => s.url && /^https?:\/\//.test(s.url)
                     ? <a key={s.url} className="inline-link" href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a>
                     : <span key={s.title}>{s.title}</span>)}
                 </dd>

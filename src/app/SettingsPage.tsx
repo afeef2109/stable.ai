@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { EMAIL_SIGN_IN } from "@/lib/supabase";
 import { changeWorkspace, listAudit, listTeam } from "./api";
-import { ConfirmButton, Load, message, Notice, useTitle, when } from "./parts";
+import { ConfirmButton, EVENTS, LEVELS, Load, message, Notice, Ticks, useTitle, when } from "./parts";
 import { signOut, useUser } from "./session";
 import { Choice, Switch, useSettings } from "./settings";
 import { NewPassword } from "./SignIn";
@@ -31,12 +31,17 @@ export default function SettingsPage() {
           <>
             <section className="panel rules">
               <h2>Notifications</h2>
-              <Switch name="In the dashboard" on={now.dashboard_alerts} disabled={locked} onChange={(v) => set({ dashboard_alerts: v })}><p>Each wrong, made-up or unsafe answer appears under Notifications.</p></Switch>
-              <Switch name="By email" on={now.email_alerts} disabled={locked} onChange={(v) => set({ email_alerts: v })}><p>Up to 5 a day, to the person whose key or account ran the check. The email has a link, not the text of the answer.</p></Switch>
+              <Switch name="In the dashboard" on={now.dashboard_alerts} disabled={locked} onChange={(v) => set({ dashboard_alerts: v })}><p>They appear under Notifications.</p></Switch>
+              {now.dashboard_alerts && <Ticks legend="Tell us when" options={Object.entries(EVENTS)} value={now.alert_events} disabled={locked} onChange={(v) => set({ alert_events: v })} />}
+              <Switch name="By email" on={now.email_alerts} disabled={locked} onChange={(v) => set({ email_alerts: v })}><p>For wrong, made-up or unsafe answers. Up to 5 a day, to the person whose key or account ran the check. The email has a link, not the text of the answer.</p></Switch>
               <p>To tell your own server, add a <Link className="inline-link" to="/app/webhooks">webhook</Link>.</p>
             </section>
             <section className="panel rules">
               <h2>Checking and data</h2>
+              <Choice name="How carefully to check" value={now.verification_level} disabled={locked} onChange={(v) => set({ verification_level: v })} options={LEVELS}>
+                <p>Fast asks one AI once, looks nothing up outside your documents, and says “not confirmed” when it has no proof. Standard adds sources, and a second opinion when the first AI is unsure. Deep always asks a second AI and only passes what a source proves. An app can choose another level for one request.</p>
+              </Choice>
+              <Switch name="Pass only what a source proves" on={now.require_evidence} disabled={locked} onChange={(v) => set({ require_evidence: v })}><p>Without this, the Standard level also passes common knowledge that no source mentions. More right answers will get a warning.</p></Switch>
               <Choice name="Choose the checking AI by" value={now.routing} disabled={locked} onChange={(v) => set({ routing: v })} options={[["fastest", "Speed"], ["cheapest", "Price"], ["reliable", "Fewest failures"]]}>
                 <p>Stable compares the AI services it can use by how they really did in the last day.</p>
               </Choice>
@@ -85,7 +90,7 @@ function Password() {
 
 const ACTION: Record<string, string> = {
   "key.created": "Made a key", "key.revoked": "Switched off a key", "settings.changed": "Changed settings", "workspace.renamed": "Renamed the workspace",
-  "webhook.created": "Added a webhook", "webhook.deleted": "Deleted a webhook", "team.invited": "Made an invitation", "team.invitation_cancelled": "Cancelled an invitation",
+  "webhook.created": "Added a webhook", "webhook.deleted": "Deleted a webhook", "webhook.changed": "Changed a webhook", "team.invited": "Made an invitation", "team.invitation_cancelled": "Cancelled an invitation",
   "team.joined": "Joined the team", "team.role_changed": "Changed a role", "team.removed": "Removed someone", "team.left": "Left the team",
 };
 

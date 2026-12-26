@@ -19,7 +19,7 @@ export default function AppLayout() {
 
 const NAV = [
   { title: null, links: [["/app", "Dashboard"], ["/app/check", "Check an answer"], ["/app/history", "History"], ["/app/notifications", "Notifications"], ["/app/demo", "Demo"]] },
-  { title: "How it decides", links: [["/app/documents", "Documents"], ["/app/automations", "Rules"]] },
+  { title: "How it decides", links: [["/app/documents", "Documents"], ["/app/automations", "Rules"], ["/app/providers", "AI services"]] },
   { title: "Developers", links: [["/app/connect", "Keys and docs"], ["/app/playground", "Playground"], ["/app/webhooks", "Webhooks"], ["/app/usage", "Usage and logs"]] },
   { title: "Workspace", links: [["/app/team", "Team"], ["/app/settings", "Settings"]] },
 ] as const;

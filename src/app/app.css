@@ -508,3 +508,16 @@
 .gate-form .btn-red { height: 42px; }
 .gate-links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .app .gate-in > p.gate-links { font-size: 14px; }
+
+/* tick boxes, and the list of AI services */
+.ticks { display: grid; gap: 8px 24px; margin: 0; padding: 0; border: 0; min-width: 0; }
+@media (min-width: 760px) { .ticks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ticks legend { padding: 0 0 8px; font-size: 14.5px; color: var(--st-muted); }
+.ticks label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.ticks:disabled label { cursor: default; opacity: .6; }
+.ticks input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--st-red); }
+.rules .ticks { padding: 4px 0 20px; border-bottom: 1px solid var(--st-line); }
+.providers .note-body { flex-basis: 100%; }
+.people .notice .ticks { margin-bottom: 12px; }
+.app td.num { white-space: nowrap; }
+.key-form .field:has(+ .ticks), .key-form .ticks { flex: 1 1 100%; }

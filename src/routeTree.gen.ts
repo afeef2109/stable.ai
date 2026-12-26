@@ -24,6 +24,7 @@ import { Route as AppSignInRouteImport } from './routes/app.sign-in'
 import { Route as AppSignUpRouteImport } from './routes/app.sign-up'
 import { Route as AppTeamRouteImport } from './routes/app.team'
 import { Route as AppUsageRouteImport } from './routes/app.usage'
+import { Route as AppProvidersRouteImport } from './routes/app.providers'
 import { Route as AppWebhooksRouteImport } from './routes/app.webhooks'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 
@@ -102,6 +103,11 @@ const AppUsageRoute = AppUsageRouteImport.update({
   path: '/usage',
   getParentRoute: () => AppRoute,
 } as any)
+const AppProvidersRoute = AppProvidersRouteImport.update({
+  id: '/providers',
+  path: '/providers',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppWebhooksRoute = AppWebhooksRouteImport.update({
   id: '/webhooks',
   path: '/webhooks',
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/app/sign-up': typeof AppSignUpRoute
   '/app/team': typeof AppTeamRoute
   '/app/usage': typeof AppUsageRoute
+  '/app/providers': typeof AppProvidersRoute
   '/app/webhooks': typeof AppWebhooksRoute
   '/app/': typeof AppIndexRoute
 }
@@ -147,6 +154,7 @@ export interface FileRoutesByTo {
   '/app/sign-up': typeof AppSignUpRoute
   '/app/team': typeof AppTeamRoute
   '/app/usage': typeof AppUsageRoute
+  '/app/providers': typeof AppProvidersRoute
   '/app/webhooks': typeof AppWebhooksRoute
   '/app': typeof AppIndexRoute
 }
@@ -167,15 +175,16 @@ export interface FileRoutesById {
   '/app/sign-up': typeof AppSignUpRoute
   '/app/team': typeof AppTeamRoute
   '/app/usage': typeof AppUsageRoute
+  '/app/providers': typeof AppProvidersRoute
   '/app/webhooks': typeof AppWebhooksRoute
   '/app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/app' | '/app/automations' | '/app/check' | '/app/connect' | '/app/demo' | '/app/documents' | '/app/history' | '/app/join' | '/app/notifications' | '/app/playground' | '/app/settings' | '/app/sign-in' | '/app/sign-up' | '/app/team' | '/app/usage' | '/app/webhooks' | '/app/'
+  fullPaths: '/app' | '/app/automations' | '/app/check' | '/app/connect' | '/app/demo' | '/app/documents' | '/app/history' | '/app/join' | '/app/notifications' | '/app/playground' | '/app/settings' | '/app/sign-in' | '/app/sign-up' | '/app/team' | '/app/usage' | '/app/providers' | '/app/webhooks' | '/app/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/app/automations' | '/app/check' | '/app/connect' | '/app/demo' | '/app/documents' | '/app/history' | '/app/join' | '/app/notifications' | '/app/playground' | '/app/settings' | '/app/sign-in' | '/app/sign-up' | '/app/team' | '/app/usage' | '/app/webhooks' | '/app'
-  id: '__root__' | '/app' | '/app/automations' | '/app/check' | '/app/connect' | '/app/demo' | '/app/documents' | '/app/history' | '/app/join' | '/app/notifications' | '/app/playground' | '/app/settings' | '/app/sign-in' | '/app/sign-up' | '/app/team' | '/app/usage' | '/app/webhooks' | '/app/'
+  to: '/app/automations' | '/app/check' | '/app/connect' | '/app/demo' | '/app/documents' | '/app/history' | '/app/join' | '/app/notifications' | '/app/playground' | '/app/settings' | '/app/sign-in' | '/app/sign-up' | '/app/team' | '/app/usage' | '/app/providers' | '/app/webhooks' | '/app'
+  id: '__root__' | '/app' | '/app/automations' | '/app/check' | '/app/connect' | '/app/demo' | '/app/documents' | '/app/history' | '/app/join' | '/app/notifications' | '/app/playground' | '/app/settings' | '/app/sign-in' | '/app/sign-up' | '/app/team' | '/app/usage' | '/app/providers' | '/app/webhooks' | '/app/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -289,6 +298,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppUsageRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/providers': {
+      id: '/app/providers'
+      path: '/providers'
+      fullPath: '/app/providers'
+      preLoaderRoute: typeof AppProvidersRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/webhooks': {
       id: '/app/webhooks'
       path: '/webhooks'
@@ -321,6 +337,7 @@ const AppRouteChildren = {
   AppSignUpRoute: AppSignUpRoute,
   AppTeamRoute: AppTeamRoute,
   AppUsageRoute: AppUsageRoute,
+  AppProvidersRoute: AppProvidersRoute,
   AppWebhooksRoute: AppWebhooksRoute,
   AppIndexRoute: AppIndexRoute,
 }

@@ -89,7 +89,8 @@ export default function DocumentsPage() {
         <ul className="doc-notes">
           <li>Only your workspace can see these documents. The parts that fit a question are sent to the AI that checks the answer.</li>
           <li>Emails and phone, card and ID numbers are removed first, so Stable cannot confirm those.</li>
-          <li>While you have documents, Stable uses only them and does not look anything up on Wikipedia.</li>
+          <li>They are sent to free AI plans only if you allow that under <Link className="inline-link" to="/app/providers">AI services</Link>.</li>
+          <li>While you have documents, Stable uses only them and does not look anything up on Wikipedia or the web.</li>
         </ul>
       </section>
     </div>

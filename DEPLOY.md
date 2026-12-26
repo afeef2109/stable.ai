@@ -1,25 +1,11 @@
-# Stable website — deploy
+# Putting the website live
 
-This folder is the complete Stable site (React + Vite). It builds on its own.
+Vercel builds this repository from its top folder, with the settings in `vercel.json`: install with `npm install --legacy-peer-deps`, build with `npm run build`, serve `public`.
 
-## Vercel (existing project `stable-ai-api-server`)
-1. In your GitHub repo, replace the contents of `artifacts/stable` with this folder.
-2. Commit and push to `main`. Vercel builds and deploys automatically.
+1. Deploy the [engine](https://github.com/afeef2109/ai-reliability-engine/blob/main/docs/setup.md) first. The website asks it for addresses that an older engine does not have.
+2. In Vercel, under Settings, Environment Variables, set what `.env.example` lists. These values are public: they end up in the browser. Never put a secret key here.
+3. Push to `main`. Vercel builds and deploys it.
 
-Vercel settings (already in `vercel.json`):
-- Root Directory: `artifacts/stable`
-- Install: `npm install --legacy-peer-deps`
-- Build: `npm run build`
-- Output: `public`
+The engine's address must also be allowed in `vercel.json` (`connect-src`), and the website's address in the engine's `lib/cors.js`.
 
-## Contact form
-Add these environment variables in Vercel → Settings → Environment Variables
-(values come from emailjs.com), then redeploy:
-- `VITE_EMAILJS_SERVICE_ID`
-- `VITE_EMAILJS_TEMPLATE_ID`
-- `VITE_EMAILJS_PUBLIC_KEY`
-
-## Media
-Section background videos are from Mixkit (free licence, no credit required),
-recoloured to the brand. Hero video streams from the CloudFront URL in
-`src/routes/index.tsx`.
+To go back, open the previous deployment in Vercel and choose Instant Rollback. Nothing the website does changes the engine or the database.

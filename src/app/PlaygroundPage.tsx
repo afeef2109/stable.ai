@@ -9,6 +9,8 @@ const START = JSON.stringify({
   answer: "The capital of Australia is Sydney.",
   model: "my-model",
   context: "The person is planning a trip.",
+  application_id: "playground",
+  verification_level: "standard",
   verification_policy: { on_wrong: "correct", on_uncertain: "warn" },
 }, null, 2);
 

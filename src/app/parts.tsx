@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { Automated, Verdict } from "./api";
+import type { Automated, Level, Verdict } from "./api";
 
 export const VERDICT: Record<Verdict, string> = {
   passed: "Passed",
@@ -21,6 +21,18 @@ const ISSUE: Record<string, string> = {
   DataPolicy: "Request for private records",
   TrustDenied: "Agent not allowed to do this",
 };
+/** What Stable can tell a company about, on the dashboard and by webhook. */
+export const EVENTS: Record<string, string> = {
+  "answer.incorrect": "An answer is wrong, made up or unsafe",
+  "answer.corrected": "Stable supplied a corrected answer",
+  "answer.blocked": "An answer was blocked",
+  "answer.uncertain": "Stable could not confirm an answer",
+  "check.failed": "A check could not be finished",
+  "provider.failed": "An AI service failed",
+  "webhook.failed": "A webhook could not be delivered",
+  "usage.high": "80% of a daily limit is used",
+};
+export const LEVELS: [Level, string][] = [["fast", "Fast"], ["standard", "Standard"], ["deep", "Deep"]];
 export const seconds = (ms: number | null) => (ms === null ? "–" : ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
 export const count = (n: number) => Number(n).toLocaleString("en");
 export const issueText = (issue: string) => ISSUE[issue] || issue;
@@ -95,4 +107,19 @@ export function when(iso: string) {
   const d = new Date(iso);
   const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   return sameDay(d, new Date()) ? time : `${d.toLocaleDateString([], { day: "numeric", month: "short" })}, ${time}`;
+}
+
+/** A set of tick boxes. */
+export function Ticks({ legend, options, value, disabled, onChange }: { legend: string; options: [string, string][]; value: string[]; disabled?: boolean; onChange: (v: string[]) => void }) {
+  return (
+    <fieldset className="ticks" disabled={disabled}>
+      <legend>{legend}</legend>
+      {options.map(([id, label]) => (
+        <label key={id}>
+          <input type="checkbox" checked={value.includes(id)} onChange={(e) => onChange(e.target.checked ? [...value, id] : value.filter((v) => v !== id))} />
+          <span>{label}</span>
+        </label>
+      ))}
+    </fieldset>
+  );
 }

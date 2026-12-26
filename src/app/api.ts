@@ -6,13 +6,21 @@ export const ENGINE_URL = (
 ).replace(/\/$/, "");
 
 export type Verdict = "passed" | "corrected" | "unverified" | "blocked";
-export type Source = { title: string; url: string | null }; // no address for the company's own documents
+/** Older checks have only a title and an address. A company's own document has no address. */
+export type Source = { title: string; url: string | null; type?: string; authority?: "high" | "medium" | "low"; date?: string | null; retrieved_at?: string };
+export type ClaimClass = "SUPPORTED" | "CONTRADICTED" | "INSUFFICIENT_EVIDENCE" | "OUTDATED" | "UNVERIFIABLE" | "NOT_A_FACTUAL_CLAIM";
+export type Level = "fast" | "standard" | "deep";
+export type ModelCall = { provider: string; model: string; task: string; ok: boolean; latency_ms: number; input_tokens: number | null; output_tokens: number | null; cost_usd: number | null; fallback: boolean };
 export type Claim = {
   text: string;
   about: "company" | "general";
   status: "supported" | "contradicted" | "doubtful" | "unconfirmed";
   quote: string | null;
   source: Source | null;
+  classification?: ClaimClass;
+  confidence?: "high" | "medium" | "low" | null;
+  note?: string;
+  disagreement?: { quote: string; source: Source };
 };
 
 /** What every check has, whether it was just run or loaded from history. */
@@ -49,6 +57,10 @@ export type SavedCheck = Result & {
   answer_model: string | null;
   provider: string | null;
   eval_model: string | null;
+  // Missing until the newest database file is run, and on older checks.
+  application_id?: string | null;
+  verification_level?: Level | null;
+  details?: { complete: boolean; checked_against: Record<string, string> | null; calls: ModelCall[] } | null;
 };
 export type CheckRow = Pick<SavedCheck, "id" | "created_at" | "prompt" | "verdict" | "issue" | "score" | "source" | "app" | "answer_model">;
 export type Automated = Pick<SavedCheck, "auto_fix" | "alert">;
@@ -63,7 +75,15 @@ export type Settings = {
   dashboard_alerts: boolean;
   routing: "fastest" | "cheapest" | "reliable";
   retention_days: number | null;
+  verification_level: Level;
+  require_evidence: boolean;
+  free_ai: "allow" | "no_documents" | "never";
+  provider_order: string[];
+  providers_off: string[];
+  alert_events: string[];
 };
+/** What the engine does until the newest database file is run. */
+const BEFORE = { verification_level: "standard", require_evidence: false, free_ai: "allow", provider_order: [], providers_off: [], alert_events: ["answer.incorrect"] };
 export type Place = { id: string; name: string; role: Role };
 export type Doc = { id: string; title: string; content: string; created_at: string };
 export type ApiKey = { id: string; name: string; prefix: string; created_at: string; last_used_at: string | null; revoked_at: string | null };
@@ -114,7 +134,7 @@ async function engine<T>(path: string, method: string, body?: unknown): Promise<
   return reply as T;
 }
 
-export type Ask = { question: string; answer?: string; model?: string; context?: string };
+export type Ask = { question: string; answer?: string; model?: string; context?: string; verification_level?: Level };
 export const runCheck = (ask: Ask) => engine<CheckReply>("/api/v1/check", "POST", ask);
 export const createKey = (name: string) => engine<ApiKey & { key: string }>("/api/v1/keys", "POST", { name });
 export const revokeKey = (id: string) => engine<{ ok: true }>(`/api/v1/keys/${id}`, "DELETE");
@@ -142,10 +162,10 @@ export const removeMember = (user_id: string) => engine("/api/v1/team?user_id=" 
 export const join = (token: string) => engine<{ organization_id: string }>("/api/v1/team/join", "POST", { token });
 
 /* ------------------------------- webhooks ------------------------------ */
-export type Hook = { id: string; url: string; created_at: string };
+export type Hook = { id: string; url: string; created_at: string; events?: string[] };
 export type Delivery = { id: string; webhook_id: string; check_id: string | null; event: string; ok: boolean; status: number | null; attempts: number; error: string | null; created_at: string };
 export async function listHooks(): Promise<Hook[]> {
-  const { data, error } = await supabase!.from("webhooks").select("id,url,created_at").eq("organization_id", org).order("created_at");
+  const { data, error } = await supabase!.from("webhooks").select("*").eq("organization_id", org).order("created_at");
   if (error) throw fail("load your webhooks");
   return data as Hook[];
 }
@@ -156,7 +176,8 @@ export async function listDeliveries(): Promise<Delivery[]> {
   if (error) throw fail("load the deliveries");
   return data as Delivery[];
 }
-export const createHook = (url: string) => engine<Hook & { secret: string }>("/api/v1/webhooks", "POST", { url });
+export const createHook = (url: string, events?: string[]) => engine<Hook & { secret: string }>("/api/v1/webhooks", "POST", { url, events });
+export const changeHook = (id: string, events: string[]) => engine<Hook>("/api/v1/webhooks/" + id, "PATCH", { events });
 export const hookSecret = (id: string) => engine<{ secret: string }>("/api/v1/webhooks/" + id, "GET");
 export const testHook = (id: string) => engine<{ ok: boolean; status: number | null; attempts: number; error: string | null }>("/api/v1/webhooks/" + id, "POST");
 export const deleteHook = (id: string) => engine("/api/v1/webhooks/" + id, "DELETE");
@@ -186,6 +207,13 @@ export async function getHealth(): Promise<Health> {
   if (!reply?.status) throw new AppError("Could not reach Stable.");
   return reply;
 }
+export type Provider = {
+  provider: string; name: string; backup: boolean; connected: boolean; free: boolean; enabled: boolean;
+  status: "not connected" | "not used yet" | "working" | "resting"; models: { fast: string[]; strong: string[] }; needs: string[];
+  requests: number; failed: number; error_rate: number | null; took_over: number; typical_ms: number | null; tokens: number; cost_usd: number | null;
+};
+export type Providers = { available: boolean; web_search: string | null; order: string[]; free_ai: Settings["free_ai"]; period_days: number; providers: Provider[] };
+export const getProviders = () => engine<Providers>("/api/v1/providers?days=30", "GET");
 export type LogRow = { id: number; api_key_id: string | null; method: string; path: string; status: number; code: string | null; time_ms: number; created_at: string };
 export async function listLogs(failedOnly: boolean): Promise<LogRow[]> {
   let q = supabase!.from("request_logs").select("id,api_key_id,method,path,status,code,time_ms,created_at").eq("organization_id", org);
@@ -203,14 +231,16 @@ export async function listAudit(): Promise<AuditRow[]> {
 
 /* ----------------------------- notifications --------------------------- */
 type NoteCheck = Pick<SavedCheck, "id" | "prompt" | "outputs" | "show" | "verdict" | "answer_model" | "app" | "source">;
-export type Note = { id: string; check_id: string; issue: string; created_at: string; read_at: string | null; check?: NoteCheck };
+export type Note = { id: string; check_id: string | null; issue: string; event?: string; detail?: string | null; created_at: string; read_at: string | null; check?: NoteCheck };
 export async function listNotes(offset: number): Promise<Note[]> {
   const { data, error } = await supabase!
-    .from("notifications").select("id,check_id,issue,created_at,read_at").eq("organization_id", org)
+    .from("notifications").select("*").eq("organization_id", org)
     .order("created_at", { ascending: false }).order("id").range(offset, offset + PAGE - 1);
   if (error) throw fail("load your notifications");
   if (!data.length) return [];
-  const checks = await supabase!.from("checks").select("id,prompt,outputs,show,verdict,answer_model,app,source").in("id", data.map((n) => n.check_id));
+  const ids = data.map((n) => n.check_id).filter(Boolean);
+  if (!ids.length) return data;
+  const checks = await supabase!.from("checks").select("id,prompt,outputs,show,verdict,answer_model,app,source").in("id", ids);
   if (checks.error) throw fail("load your notifications");
   return data.map((n) => ({ ...n, check: (checks.data as NoteCheck[]).find((c) => c.id === n.check_id) }));
 }
@@ -281,7 +311,7 @@ export async function exportChecks(what: Find): Promise<{ csv: string; rows: num
 export async function getCheck(id: string): Promise<SavedCheck | null> {
   const { data, error } = await supabase!
     .from("checks")
-    .select("id,created_at,kind,prompt,outputs,verdict,issue,show,reason,highlight,score,label,agreement,sources,evidence,claims,correction_from,correction_checked,second_opinion,removed,time_ms,auto_fix,alert,source,app,answer_model,provider,eval_model,cached")
+    .select("*")
     .eq("id", id)
     .maybeSingle();
   if (error) throw fail("load this check");
@@ -301,10 +331,10 @@ export async function deleteAllChecks() {
 /* ----------------------------- automations ----------------------------- */
 export async function getSettings(): Promise<Settings> {
   const { data, error } = await supabase!
-    .from("organization_settings").select("auto_fix,block_made_up,on_wrong,on_uncertain,email_alerts,dashboard_alerts,routing,retention_days")
+    .from("organization_settings").select("*")
     .eq("organization_id", org).maybeSingle();
   if (error || !data) throw fail("load your settings");
-  return data as Settings;
+  return { ...BEFORE, ...data } as Settings;
 }
 
 /** The latest checks where a rule did something. */
